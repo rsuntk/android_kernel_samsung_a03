@@ -5,6 +5,11 @@ SUBLEVEL = 336
 EXTRAVERSION =
 NAME = Petit Gorille
 
+# Export unconditionally
+export BSP_BUILD_FAMILY=qogirl6
+export BSP_BUILD_ANDROID_OS=y
+export BSP_BUILD_DT_OVERLAY=y
+
 # *DOCUMENTATION*
 # To see a list of typical targets execute "make help"
 # More info can be located in ./README
