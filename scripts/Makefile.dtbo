@@ -1,0 +1,24 @@
+__dtbo := $(sort $(dtbo-y))
+
+dtbo-base	:= $(sort $(foreach m,$(__dtbo),$($(m)-base)))
+dtbo := $(foreach m,$(__dtbo),$(if $($(m)-base),$(m)))
+
+__dtbo		:= $(addprefix $(obj)/,$(__dtbo))
+dtbo-base	:= $(addprefix $(obj)/,$(dtbo-base))
+dtbo		:= $(addprefix $(obj)/,$(dtbo))
+
+# Verify that each overlay applies to its base, using the in-tree libfdt
+DTC_OVERLAY_TEST := $(objtree)/scripts/dtc/fdtoverlay
+
+quiet_cmd_dtbo_verify	= VERIFY  $@
+      cmd_dtbo_verify	= $(foreach m,$(addprefix $(obj)/,$($(@F)-base)), \
+	$(DTC_OVERLAY_TEST) -i $(m) \
+	-o $(dot-target).$(subst /,-,$(patsubst $(obj)/%.dtb,%,$(m))).tmp $@;) true
+
+$(obj)/%.dtbo: $(src)/%.dts FORCE
+	$(call if_changed_dep,dtc)
+	$(call if_changed,dtbo_verify)
+
+$(call multi_depend, $(dtbo), , -base)
+
+always += $(dtbo)
